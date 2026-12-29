@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>إحصائيات الموقع</title>
+<style>
+:root{--bg:#070b0d;--card:rgba(16,24,28,.85);--line:rgba(255,255,255,.1);--mint:#7ff0dd;--gold:#e6bf80;--txt:#eaf2f0;--dim:#8b97a5}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 600px at 80% -10%,rgba(95,211,196,.12),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(88,124,214,.1),transparent 60%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:18px 14px 40px;min-height:100vh}
+h1{font-size:20px;margin:6px 0 2px}
+.sub{font-size:12.5px;color:var(--dim);margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.kpi .n{font-size:26px;font-weight:800;color:var(--mint);line-height:1.1}
+.kpi .l{font-size:11.5px;color:var(--dim);margin-top:6px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
+.box h2{font-size:13.5px;margin:0 0 12px;color:var(--gold)}
+.days{display:flex;align-items:flex-end;gap:6px;height:110px}
+.day{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.bar{width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--mint),rgba(127,240,221,.25));min-height:3px}
+.day small{font-size:9.5px;color:var(--dim)}
+.day b{font-size:10.5px;color:var(--txt);font-weight:700}
+.row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}
+.row:last-child{border:0}
+.row .pos{width:22px;color:var(--mint);font-weight:800;font-size:12px;text-align:center}
+.row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .sc{color:var(--gold);font-weight:700;font-size:12px}
+button{width:100%;padding:12px;border-radius:14px;border:1px solid rgba(127,240,221,.4);background:rgba(127,240,221,.12);color:var(--mint);font-family:inherit;font-size:14px;font-weight:700;margin-top:4px}
+.muted{color:var(--dim);font-size:12.5px;line-height:1.7}
+</style>
+</head>
+<body>
+<h1>إحصائيات الموقع</h1>
+<div class="sub" id="upd">بيحمّل...</div>
+
+<div class="grid">
+  <div class="kpi"><div class="n" id="kToday">-</div><div class="l">زيارات النهارده</div></div>
+  <div class="kpi"><div class="n" id="kDevToday">-</div><div class="l">أجهزة النهارده</div></div>
+  <div class="kpi"><div class="n" id="kTotal">-</div><div class="l">إجمالي الزيارات</div></div>
+  <div class="kpi"><div class="n" id="kDevs">-</div><div class="l">أجهزة مختلفة</div></div>
+</div>
+
+<div class="box"><h2>آخر ٧ أيام</h2><div class="days" id="days"></div></div>
+
+<div class="box"><h2>اللاعبين على البورد</h2><div id="players"><div class="muted">بيحمّل...</div></div></div>
+
+<button id="again">حدّث</button>
+
+<script>
+const SB_URL='https://qkjpzjsvzmlopvvchdqf.supabase.co';
+const SB_KEY='sb_publishable_uhwODu58sF7e4kdoTpsrpg_QmZrrkDy';
+const H={'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY};
+const $=id=>document.getElementById(id);
+const AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const num=n=>String(n).replace(/\d/g,d=>AR[+d]);
+const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+
+async function load(){
+  $('upd').textContent='بيحمّل...';
+  let visits=null, players=null;
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/da_visits?select=device,ts&order=ts.desc&limit=5000',{headers:H});
+    if(r.ok) visits=await r.json();
+  }catch(e){}
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/da_players?select=name,coins,stars&order=coins.desc&limit=100',{headers:H});
+    if(r.ok) players=await r.json();
+  }catch(e){}
+  if(players){ renderPlayers(players); } else { $('players').innerHTML='<div class="muted">مش قادر أقرأ البورد.</div>'; }
+  if(!visits){
+    ['kToday','kDevToday','kTotal','kDevs'].forEach(k=>$(k).textContent='-');
+    $('days').innerHTML='<div class="muted">جدول الزيارات لسه مش متعمل.</div>';
+    $('upd').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG');
+    return;
+  }
+  const now=new Date(), today=dayKey(now);
+  const todayRows=visits.filter(v=>dayKey(new Date(v.ts))===today);
+  const devs=new Set(visits.map(v=>v.device));
+  const devsToday=new Set(todayRows.map(v=>v.device));
+  $('kToday').textContent=num(todayRows.length);
+  $('kDevToday').textContent=num(devsToday.size);
+  $('kTotal').textContent=num(visits.length);
+  $('kDevs').textContent=num(devs.size);
+  // 7 days
+  const days=[];
+  for(let i=6;i>=0;i--){ const d=new Date(now); d.setDate(d.getDate()-i); days.push(d); }
+  const counts=days.map(d=>visits.filter(v=>dayKey(new Date(v.ts))===dayKey(d)).length);
+  const max=Math.max(1,...counts);
+  $('days').innerHTML=days.map((d,i)=>{
+    const h=Math.round(counts[i]/max*100);
+    const lbl=['أحد','اثنين','تلات','أربع','خميس','جمعة','سبت'][d.getDay()];
+    return '<div class="day"><b>'+num(counts[i])+'</b><div class="bar" style="height:'+Math.max(3,h)+'%"></div><small>'+lbl+'</small></div>';
+  }).join('');
+  $('upd').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG')+' — بيتحدّث لوحده كل ٣٠ ثانية';
+}
+function renderPlayers(rows){
+  if(!rows.length){ $('players').innerHTML='<div class="muted">مفيش حد سجّل لسه.</div>'; return; }
+  $('players').innerHTML=rows.slice(0,15).map((r,i)=>
+    '<div class="row"><div class="pos">'+num(i+1)+'</div><div class="nm"></div><div class="sc">'+num(r.coins||0)+'</div></div>'
+  ).join('');
+  const els=$('players').querySelectorAll('.row .nm');
+  rows.slice(0,15).forEach((r,i)=>{ if(els[i]) els[i].textContent=r.name; });
+}
+$('again').onclick=load;
+load();
+setInterval(load,30000);
+</script>
+</body>
+</html>
