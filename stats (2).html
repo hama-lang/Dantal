@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة التحكم</title>
+<style>
+:root{--bg:#070b0d;--card:rgba(16,24,28,.86);--line:rgba(255,255,255,.1);--mint:#7ff0dd;--gold:#e6bf80;--txt:#eaf2f0;--dim:#8b97a5;--red:#f4a3a3}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 600px at 80% -10%,rgba(95,211,196,.12),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(88,124,214,.1),transparent 60%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:18px 14px 40px;min-height:100vh}
+h1{font-size:19px;margin:6px 0 2px}
+.sub{font-size:12.5px;color:var(--dim);margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.kpi .n{font-size:25px;font-weight:800;color:var(--mint);line-height:1.1}
+.kpi .l{font-size:11.5px;color:var(--dim);margin-top:6px}
+.kpi.on .n{color:#8ef0a8}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
+.box h2{font-size:13.5px;margin:0 0 12px;color:var(--gold)}
+.days{display:flex;align-items:flex-end;gap:3px;height:110px}
+.day{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0}
+.bar{width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--mint),rgba(127,240,221,.25));min-height:2px}
+.day small{font-size:8px;color:var(--dim);white-space:nowrap;height:10px}
+.row{display:flex;align-items:center;gap:9px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}
+.row:last-child{border:0}
+.row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .meta{font-size:11px;color:var(--dim);flex:0 0 auto}
+.row .sc{color:var(--gold);font-weight:700;font-size:12px;flex:0 0 auto}
+.dot{width:8px;height:8px;border-radius:50%;background:#5b6570;flex:0 0 auto}
+.dot.on{background:#6ee7a2;box-shadow:0 0 8px #6ee7a2}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.acts button{flex:1;min-width:74px;padding:8px 6px;border-radius:11px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#dfe7ee;font-family:inherit;font-size:11.5px;font-weight:700}
+.acts button.bad{border-color:rgba(220,110,110,.45);color:var(--red)}
+.acts button.ok{border-color:rgba(96,200,140,.45);color:#b6f0cf}
+button.main{width:100%;padding:12px;border-radius:14px;border:1px solid rgba(127,240,221,.4);background:rgba(127,240,221,.12);color:var(--mint);font-family:inherit;font-size:14px;font-weight:700;margin-top:4px}
+.muted{color:var(--dim);font-size:12.5px;line-height:1.7}
+#gate{max-width:340px;margin:12vh auto 0;text-align:center}
+#gate input{width:100%;padding:13px;border-radius:13px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:#fff;font-size:15px;font-family:inherit;text-align:center;margin-top:12px}
+#gate .err{color:var(--red);font-size:12.5px;margin-top:10px;min-height:16px}
+.hide{display:none!important}
+.ptag{font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(220,110,110,.16);color:var(--red);margin-inline-start:6px}
+.pline{font-size:11.5px;color:var(--dim);padding:0 2px 8px;line-height:1.5}
+.pline.on{color:#8ef0a8}
+.prof{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:10px 12px;margin:2px 0 10px;font-size:12px;color:#cfd9e2;line-height:1.8}
+.prof b{color:var(--mint);font-weight:700}
+.prof .ev{font-size:11.5px;color:var(--dim);padding:3px 0;border-top:1px solid rgba(255,255,255,.05)}
+.prof .ev:first-child{border-top:0}
+.sparkbar{display:flex;gap:2px;align-items:flex-end;height:24px;margin:8px 0 2px}
+.sparkbar i{flex:1;border-radius:2px;background:linear-gradient(180deg,var(--mint),rgba(127,240,221,.25));min-height:2px}
+.anl{font-size:12.5px;line-height:1.9;color:#cfd9e2}
+.anl b{color:var(--mint)}
+.anl .warn{color:#e6bf80}
+.anl .bad{color:var(--red)}
+.anl .sec{margin-top:10px;color:var(--gold);font-size:12px}
+.cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cmpgrid select{width:100%;padding:9px;border-radius:11px;background:rgba(0,0,0,.35);color:#eaf2f0;border:1px solid rgba(255,255,255,.16);font-family:inherit;font-size:12px}
+.cmpcol{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px;font-size:11.5px;line-height:1.9}
+.hrow{font-size:12px;padding:3px 0}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <h1>لوحة التحكم</h1>
+  <div class="sub">ادخل الباسورد</div>
+  <input id="pw" type="password" autocomplete="off" placeholder="الباسورد">
+  <div class="err" id="gErr"></div>
+  <button class="main" id="go">دخول</button>
+</div>
+
+<div id="panel" class="hide">
+  <h1>لوحة التحكم</h1>
+  <div class="sub" id="upd">بيحمّل...</div>
+
+  <div class="grid">
+    <div class="kpi on"><div class="n" id="kOn">-</div><div class="l">داخلين دلوقتي</div></div>
+    <div class="kpi"><div class="n" id="kToday">-</div><div class="l">زيارات النهارده</div></div>
+    <div class="kpi"><div class="n" id="kDev">-</div><div class="l">أجهزة النهارده</div></div>
+    <div class="kpi"><div class="n" id="kTotal">-</div><div class="l">إجمالي الزيارات</div></div>
+  </div>
+
+  <div class="box"><h2>آخر ٣٠ يوم</h2><div class="days" id="days"></div></div>
+  <div class="box"><h2>الزيارات على ٢٤ ساعة</h2><div class="days" id="hours"></div></div>
+  <div class="box"><h2>مين داخل دلوقتي</h2><div id="online"><div class="muted">بيحمّل...</div></div></div>
+  <div class="box"><h2>كل الأجهزة اللي دخلت</h2><div id="devices"><div class="muted">بيحمّل...</div></div></div>
+  <div class="box"><h2>تحليل</h2><div id="analysis"><div class="muted">بيحمّل...</div></div></div>
+  <div class="box"><h2>الأسئلة</h2><div id="qbox"><div class="muted">بيحمّل...</div></div></div>
+  <div class="box"><h2>مقارنة جهازين</h2><div id="cmp"><div class="muted">بيحمّل...</div></div></div>
+  <div class="box"><h2>فحص الصحة</h2><div id="health"><div class="muted">بيحمّل...</div></div></div>
+  <div class="box"><h2>QR الموقع</h2><div style="text-align:center"><img id="qrimg" alt="QR" style="width:190px;height:190px;border-radius:12px;background:#fff;padding:6px"></div><div class="muted" style="text-align:center;margin-top:8px">صوّر ده من أي موبايل ويفتح الموقع</div></div>
+  <div class="box"><h2>آخر النشاط</h2><div id="feed"><div class="muted">بيحمّل...</div></div></div>
+  <div class="box"><h2>اللاعبين</h2><div id="players"><div class="muted">بيحمّل...</div></div></div>
+
+  <button class="main" id="again">حدّث</button>
+</div>
+
+<script>
+const SB_URL='https://qkjpzjsvzmlopvvchdqf.supabase.co';
+const SB_KEY='sb_publishable_uhwODu58sF7e4kdoTpsrpg_QmZrrkDy';
+const H={'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'};
+const $=id=>document.getElementById(id);
+const QIDX=[["Introduction I: Teeth, Dentitions and Surfaces|1", "Introduction I: Teeth, Dentitions and Surfaces", "The movable jaw is the:"], ["Introduction I: Teeth, Dentitions and Surfaces|2", "Introduction I: Teeth, Dentitions and Surfaces", "The midline divides the teeth into:"], ["Introduction I: Teeth, Dentitions and Surfaces|3", "Introduction I: Teeth, Dentitions and Surfaces", "The canine is also called:"], ["Introduction I: Teeth, Dentitions and Surfaces|4", "Introduction I: Teeth, Dentitions and Surfaces", "The number of premolars in each quadrant is:"], ["Introduction I: Teeth, Dentitions and Surfaces|5", "Introduction I: Teeth, Dentitions and Surfaces", "Posterior teeth include:"], ["Introduction I: Teeth, Dentitions and Surfaces|6", "Introduction I: Teeth, Dentitions and Surfaces", "Deciduous teeth start to appear at:"], ["Introduction I: Teeth, Dentitions and Surfaces|7", "Introduction I: Teeth, Dentitions and Surfaces", "Deciduous dentition is complete at:"], ["Introduction I: Teeth, Dentitions and Surfaces|8", "Introduction I: Teeth, Dentitions and Surfaces", "The number of deciduous teeth is:"], ["Introduction I: Teeth, Dentitions and Surfaces|9", "Introduction I: Teeth, Dentitions and Surfaces", "A deciduous quadrant contains:"], ["Introduction I: Teeth, Dentitions and Surfaces|10", "Introduction I: Teeth, Dentitions and Surfaces", "Mixed dentition usually begins with eruption of the:"], ["Introduction I: Teeth, Dentitions and Surfaces|11", "Introduction I: Teeth, Dentitions and Surfaces", "Mixed dentition lasts from about:"], ["Introduction I: Teeth, Dentitions and Surfaces|12", "Introduction I: Teeth, Dentitions and Surfaces", "Permanent dentition is completed at about 21 years with eruption of th"], ["Introduction I: Teeth, Dentitions and Surfaces|13", "Introduction I: Teeth, Dentitions and Surfaces", "Deciduous molars are replaced by:"], ["Introduction I: Teeth, Dentitions and Surfaces|14", "Introduction I: Teeth, Dentitions and Surfaces", "Which permanent teeth are NOT successors?"], ["Introduction I: Teeth, Dentitions and Surfaces|15", "Introduction I: Teeth, Dentitions and Surfaces", "The dental formula represents:"], ["Introduction I: Teeth, Dentitions and Surfaces|16", "Introduction I: Teeth, Dentitions and Surfaces", "The facial surface of posterior teeth is called:"], ["Introduction I: Teeth, Dentitions and Surfaces|17", "Introduction I: Teeth, Dentitions and Surfaces", "The surface toward the midline is:"], ["Introduction I: Teeth, Dentitions and Surfaces|18", "Introduction I: Teeth, Dentitions and Surfaces", "Mesial and distal surfaces are together called:"], ["Introduction I: Teeth, Dentitions and Surfaces|19", "Introduction I: Teeth, Dentitions and Surfaces", "The chewing surface of posterior teeth is the:"], ["Introduction I: Teeth, Dentitions and Surfaces|20", "Introduction I: Teeth, Dentitions and Surfaces", "A line angle is the junction of:"], ["Introduction I: Teeth, Dentitions and Surfaces|21", "Introduction I: Teeth, Dentitions and Surfaces", "The number of line angles in a posterior tooth is:"], ["Introduction I: Teeth, Dentitions and Surfaces|22", "Introduction I: Teeth, Dentitions and Surfaces", "The number of point angles in an anterior tooth is:"], ["Introduction I: Teeth, Dentitions and Surfaces|23", "Introduction I: Teeth, Dentitions and Surfaces", "The maxilla is fixed to the skull. ( )"], ["Introduction I: Teeth, Dentitions and Surfaces|24", "Introduction I: Teeth, Dentitions and Surfaces", "Right and left are described as seen by the observer. ( )"], ["Introduction I: Teeth, Dentitions and Surfaces|25", "Introduction I: Teeth, Dentitions and Surfaces", "There are 2 incisors in each quadrant. ( )"], ["Introduction I: Teeth, Dentitions and Surfaces|26", "Introduction I: Teeth, Dentitions and Surfaces", "Molars are multicuspid and multirooted. ( )"], ["Introduction I: Teeth, Dentitions and Surfaces|27", "Introduction I: Teeth, Dentitions and Surfaces", "Teeth help maintain the vertical dimension of the face. ( )"], ["Introduction I: Teeth, Dentitions and Surfaces|28", "Introduction I: Teeth, Dentitions and Surfaces", "Deciduous teeth are called successors. ( )"], ["Introduction I: Teeth, Dentitions and Surfaces|29", "Introduction I: Teeth, Dentitions and Surfaces", "There are 32 permanent teeth. ( )"], ["Introduction I: Teeth, Dentitions and Surfaces|30", "Introduction I: Teeth, Dentitions and Surfaces", "The lingual surface of upper teeth may be called palatal. ( )"], ["Introduction I: Teeth, Dentitions and Surfaces|31", "Introduction I: Teeth, Dentitions and Surfaces", "Anterior teeth have 8 line angles. ( )"], ["Introduction I: Teeth, Dentitions and Surfaces|32", "Introduction I: Teeth, Dentitions and Surfaces", "Both anterior and posterior teeth have 4 point angles. ( )"], ["Introduction I: Teeth, Dentitions and Surfaces|33", "Introduction I: Teeth, Dentitions and Surfaces", "The facial surface of anterior teeth is the ...... surface."], ["Introduction I: Teeth, Dentitions and Surfaces|34", "Introduction I: Teeth, Dentitions and Surfaces", "The biting surface of anterior teeth is the ...... surface."], ["Introduction I: Teeth, Dentitions and Surfaces|35", "Introduction I: Teeth, Dentitions and Surfaces", "A point angle is the junction of ...... surfaces."], ["Introduction I: Teeth, Dentitions and Surfaces|36", "Introduction I: Teeth, Dentitions and Surfaces", "Deciduous teeth are also called primary, milk or ...... teeth."], ["Introduction I: Teeth, Dentitions and Surfaces|37", "Introduction I: Teeth, Dentitions and Surfaces", "The permanent third molar is called the ...... tooth."], ["Introduction II: Tooth Anatomy and Numbering Systems|38", "Introduction II: Tooth Anatomy and Numbering Systems", "The hardest tissue in the body is:"], ["Introduction II: Tooth Anatomy and Numbering Systems|39", "Introduction II: Tooth Anatomy and Numbering Systems", "The bulk of the tooth is formed by:"], ["Introduction II: Tooth Anatomy and Numbering Systems|40", "Introduction II: Tooth Anatomy and Numbering Systems", "The tissue covering the root dentin is:"], ["Introduction II: Tooth Anatomy and Numbering Systems|41", "Introduction II: Tooth Anatomy and Numbering Systems", "The tooth is attached to alveolar bone by the:"], ["Introduction II: Tooth Anatomy and Numbering Systems|42", "Introduction II: Tooth Anatomy and Numbering Systems", "The part of the pulp in the root is the:"], ["Introduction II: Tooth Anatomy and Numbering Systems|43", "Introduction II: Tooth Anatomy and Numbering Systems", "The bony socket of a tooth is called the:"], ["Introduction II: Tooth Anatomy and Numbering Systems|44", "Introduction II: Tooth Anatomy and Numbering Systems", "The bony space containing a developing unerupted tooth is the:"], ["Introduction II: Tooth Anatomy and Numbering Systems|45", "Introduction II: Tooth Anatomy and Numbering Systems", "The anatomical crown is the part covered by:"], ["Introduction II: Tooth Anatomy and Numbering Systems|46", "Introduction II: Tooth Anatomy and Numbering Systems", "The clinical crown is the part:"], ["Introduction II: Tooth Anatomy and Numbering Systems|47", "Introduction II: Tooth Anatomy and Numbering Systems", "The cervical line is also called the:"], ["Introduction II: Tooth Anatomy and Numbering Systems|48", "Introduction II: Tooth Anatomy and Numbering Systems", "In the Palmer system, number 1 represents the:"], ["Introduction II: Tooth Anatomy and Numbering Systems|49", "Introduction II: Tooth Anatomy and Numbering Systems", "In the Palmer system, deciduous teeth are designated by:"], ["Introduction II: Tooth Anatomy and Numbering Systems|50", "Introduction II: Tooth Anatomy and Numbering Systems", "A disadvantage of the Palmer system is:"], ["Introduction II: Tooth Anatomy and Numbering Systems|51", "Introduction II: Tooth Anatomy and Numbering Systems", "In the FDI system, the first digit indicates the:"], ["Introduction II: Tooth Anatomy and Numbering Systems|52", "Introduction II: Tooth Anatomy and Numbering Systems", "In the FDI system, the upper left permanent quadrant is:"], ["Introduction II: Tooth Anatomy and Numbering Systems|53", "Introduction II: Tooth Anatomy and Numbering Systems", "In the FDI system, the deciduous lower left quadrant is:"], ["Introduction II: Tooth Anatomy and Numbering Systems|54", "Introduction II: Tooth Anatomy and Numbering Systems", "FDI tooth 48 is the:"], ["Introduction II: Tooth Anatomy and Numbering Systems|55", "Introduction II: Tooth Anatomy and Numbering Systems", "In the Universal system, tooth #1 is the:"], ["Introduction II: Tooth Anatomy and Numbering Systems|56", "Introduction II: Tooth Anatomy and Numbering Systems", "In the Universal system, tooth #32 is the:"], ["Introduction II: Tooth Anatomy and Numbering Systems|57", "Introduction II: Tooth Anatomy and Numbering Systems", "The Universal system is used mainly in:"], ["Introduction II: Tooth Anatomy and Numbering Systems|58", "Introduction II: Tooth Anatomy and Numbering Systems", "In the Universal deciduous system, #O or #15d is the:"], ["Introduction II: Tooth Anatomy and Numbering Systems|59", "Introduction II: Tooth Anatomy and Numbering Systems", "Enamel covers the dentin of the anatomical root. ( )"], ["Introduction II: Tooth Anatomy and Numbering Systems|60", "Introduction II: Tooth Anatomy and Numbering Systems", "Pulp is a living soft tissue containing vessels and nerves. ( )"], ["Introduction II: Tooth Anatomy and Numbering Systems|61", "Introduction II: Tooth Anatomy and Numbering Systems", "The alveolar process is the part of the jaw supporting the teeth. ( )"], ["Introduction II: Tooth Anatomy and Numbering Systems|62", "Introduction II: Tooth Anatomy and Numbering Systems", "A fully erupted crown is covered by bone. ( )"], ["Introduction II: Tooth Anatomy and Numbering Systems|63", "Introduction II: Tooth Anatomy and Numbering Systems", "The clinical root is the part of the root not visible in the mouth. ( "], ["Introduction II: Tooth Anatomy and Numbering Systems|64", "Introduction II: Tooth Anatomy and Numbering Systems", "Some molars have a trifurcation. ( )"], ["Introduction II: Tooth Anatomy and Numbering Systems|65", "Introduction II: Tooth Anatomy and Numbering Systems", "Palmer numbering starts from the third molar. ( )"], ["Introduction II: Tooth Anatomy and Numbering Systems|66", "Introduction II: Tooth Anatomy and Numbering Systems", "FDI numbering moves clockwise from the upper right quadrant. ( )"], ["Introduction II: Tooth Anatomy and Numbering Systems|67", "Introduction II: Tooth Anatomy and Numbering Systems", "The Universal system is preceded by a # sign. ( )"], ["Introduction II: Tooth Anatomy and Numbering Systems|68", "Introduction II: Tooth Anatomy and Numbering Systems", "The FDI system works perfectly on computers. ( )"], ["Introduction II: Tooth Anatomy and Numbering Systems|69", "Introduction II: Tooth Anatomy and Numbering Systems", "The soft tissue connecting the root to bone is the ......"], ["Introduction II: Tooth Anatomy and Numbering Systems|70", "Introduction II: Tooth Anatomy and Numbering Systems", "The undivided part of a multi-rooted tooth's root is the root ......"], ["Introduction II: Tooth Anatomy and Numbering Systems|71", "Introduction II: Tooth Anatomy and Numbering Systems", "The three numbering systems are Palmer, FDI and ......"], ["Introduction II: Tooth Anatomy and Numbering Systems|72", "Introduction II: Tooth Anatomy and Numbering Systems", "In Palmer notation the third molar is number ......"], ["Introduction II: Tooth Anatomy and Numbering Systems|73", "Introduction II: Tooth Anatomy and Numbering Systems", "The deciduous upper right FDI quadrant is number ......"], ["Maxillary Central Incisor|74", "Maxillary Central Incisor", "The widest anterior tooth mesiodistally is the:"], ["Maxillary Central Incisor|75", "Maxillary Central Incisor", "The maxillary central incisor erupts at:"], ["Maxillary Central Incisor|76", "Maxillary Central Incisor", "First calcification of the maxillary central begins at:"], ["Maxillary Central Incisor|77", "Maxillary Central Incisor", "The labial geometric outline of the maxillary central is:"], ["Maxillary Central Incisor|78", "Maxillary Central Incisor", "From the labial aspect, the mesioincisal angle of the maxillary centra"], ["Maxillary Central Incisor|79", "Maxillary Central Incisor", "The distal outline of the maxillary central is:"], ["Maxillary Central Incisor|80", "Maxillary Central Incisor", "Newly erupted incisors show incisal:"], ["Maxillary Central Incisor|81", "Maxillary Central Incisor", "The mesial contact area of the maxillary central is in the:"], ["Maxillary Central Incisor|82", "Maxillary Central Incisor", "The labial surface has maximum convexity at the:"], ["Maxillary Central Incisor|83", "Maxillary Central Incisor", "The lingual surface of the maxillary central has:"], ["Maxillary Central Incisor|84", "Maxillary Central Incisor", "The convexity in the cervical part of the lingual surface is the:"], ["Maxillary Central Incisor|85", "Maxillary Central Incisor", "The crown narrows lingually (lingual convergence) to accommodate:"], ["Maxillary Central Incisor|86", "Maxillary Central Incisor", "The geometric outline from the mesial aspect is:"], ["Maxillary Central Incisor|87", "Maxillary Central Incisor", "From the mesial aspect, the lingual outline appears as a shallow:"], ["Maxillary Central Incisor|88", "Maxillary Central Incisor", "From the mesial aspect, the cervical line curves:"], ["Maxillary Central Incisor|89", "Maxillary Central Incisor", "Compared with the mesial, the distal aspect shows:"], ["Maxillary Central Incisor|90", "Maxillary Central Incisor", "The incisal geometric outline of the maxillary central is:"], ["Maxillary Central Incisor|91", "Maxillary Central Incisor", "The width of the maxillary central incisors should be about ...... of "], ["Maxillary Central Incisor|92", "Maxillary Central Incisor", "A large accessory lingual cusp resembling a Phillips screwdriver is:"], ["Maxillary Central Incisor|93", "Maxillary Central Incisor", "Hutchinson's incisors are caused by:"], ["Maxillary Central Incisor|94", "Maxillary Central Incisor", "A supernumerary tooth between the maxillary central incisors is:"], ["Maxillary Central Incisor|95", "Maxillary Central Incisor", "Shovel-shaped incisors show exaggerated:"], ["Maxillary Central Incisor|96", "Maxillary Central Incisor", "Tetracycline staining occurs if the drug is taken before:"], ["Maxillary Central Incisor|97", "Maxillary Central Incisor", "The maxillary central contacts the lateral incisor distally. ( )"], ["Maxillary Central Incisor|98", "Maxillary Central Incisor", "The root of the maxillary central is conical with a blunt apex. ( )"], ["Maxillary Central Incisor|99", "Maxillary Central Incisor", "The distoincisal angle of the maxillary central is sharp. ( )"], ["Maxillary Central Incisor|100", "Maxillary Central Incisor", "The distal contact of the maxillary central is at the junction of inci"], ["Maxillary Central Incisor|101", "Maxillary Central Incisor", "The lingual surface is wider than the labial surface. ( )"], ["Maxillary Central Incisor|102", "Maxillary Central Incisor", "In maxillary incisors a line through the centre bisects root apex and "], ["Maxillary Central Incisor|103", "Maxillary Central Incisor", "The distal contact is more incisal than the mesial contact. ( )"], ["Maxillary Central Incisor|104", "Maxillary Central Incisor", "An incisal edge exists in newly erupted incisors. ( )"], ["Maxillary Central Incisor|105", "Maxillary Central Incisor", "From the incisal aspect, the crown is wider mesiodistally than labioli"], ["Maxillary Central Incisor|106", "Maxillary Central Incisor", "Shovel-shaped incisors are common in Mongoloid races. ( )"], ["Maxillary Central Incisor|107", "Maxillary Central Incisor", "A dwarfed root may endanger the tooth's longevity. ( )"], ["Maxillary Central Incisor|108", "Maxillary Central Incisor", "Small rounded projections on the incisal edge of a new incisor are ..."], ["Maxillary Central Incisor|109", "Maxillary Central Incisor", "The large shallow concavity on the lingual surface is the lingual ...."], ["Maxillary Central Incisor|110", "Maxillary Central Incisor", "Elevations on the mesial and distal borders of the lingual surface are"], ["Maxillary Central Incisor|111", "Maxillary Central Incisor", "The anomaly with an extra cusp on the lingual surface is ...... cusp."], ["Maxillary Central Incisor|112", "Maxillary Central Incisor", "Staining caused by an antibiotic during tooth development is ...... st"], ["Maxillary Lateral Incisor|113", "Maxillary Lateral Incisor", "The maxillary lateral incisor resembles the central but is smaller exc"], ["Maxillary Lateral Incisor|114", "Maxillary Lateral Incisor", "The maxillary lateral incisor erupts at:"], ["Maxillary Lateral Incisor|115", "Maxillary Lateral Incisor", "First calcification of the maxillary lateral begins at:"], ["Maxillary Lateral Incisor|116", "Maxillary Lateral Incisor", "Root completion of the maxillary lateral is at:"], ["Maxillary Lateral Incisor|117", "Maxillary Lateral Incisor", "Distally the maxillary lateral contacts the:"], ["Maxillary Lateral Incisor|118", "Maxillary Lateral Incisor", "Compared with the central, the mesioincisal angle of the lateral is:"], ["Maxillary Lateral Incisor|119", "Maxillary Lateral Incisor", "The distal contact of the maxillary lateral is at the:"], ["Maxillary Lateral Incisor|120", "Maxillary Lateral Incisor", "The root of the maxillary lateral is about ...... the crown length."], ["Maxillary Lateral Incisor|121", "Maxillary Lateral Incisor", "The root apex of the maxillary lateral curves:"], ["Maxillary Lateral Incisor|122", "Maxillary Lateral Incisor", "The lingual fossa of the maxillary lateral is:"], ["Maxillary Lateral Incisor|123", "Maxillary Lateral Incisor", "From the incisal aspect, one form of the maxillary lateral resembles a"], ["Maxillary Lateral Incisor|124", "Maxillary Lateral Incisor", "A small peg-shaped lateral results from lack of development of the:"], ["Maxillary Lateral Incisor|125", "Maxillary Lateral Incisor", "The tooth most commonly affected by dens invaginatus is the:"], ["Maxillary Lateral Incisor|126", "Maxillary Lateral Incisor", "Dens invaginatus begins at the:"], ["Maxillary Lateral Incisor|127", "Maxillary Lateral Incisor", "A groove extending from the cingulum onto the root is the:"], ["Maxillary Lateral Incisor|128", "Maxillary Lateral Incisor", "Congenital absence of the lateral incisor is due to:"], ["Maxillary Lateral Incisor|129", "Maxillary Lateral Incisor", "The maxillary lateral supplements the central incisor in function. ( )"], ["Maxillary Lateral Incisor|130", "Maxillary Lateral Incisor", "The distoincisal angle of the lateral is more rounded than the central"], ["Maxillary Lateral Incisor|131", "Maxillary Lateral Incisor", "The root apex of the lateral is blunter than the central. ( )"], ["Maxillary Lateral Incisor|132", "Maxillary Lateral Incisor", "The cingulum of the maxillary lateral is usually prominent. ( )"], ["Maxillary Lateral Incisor|133", "Maxillary Lateral Incisor", "From the mesial aspect, the cervical line of the lateral has more dept"], ["Maxillary Lateral Incisor|134", "Maxillary Lateral Incisor", "A developmental groove is usually found on the distal root surface of "], ["Maxillary Lateral Incisor|135", "Maxillary Lateral Incisor", "The maxillary lateral is never congenitally missing. ( )"], ["Maxillary Lateral Incisor|136", "Maxillary Lateral Incisor", "Dens invaginatus is also called dens in dente. ( )"], ["Maxillary Lateral Incisor|137", "Maxillary Lateral Incisor", "The maxillary lateral first shows calcification at ...... year."], ["Maxillary Lateral Incisor|138", "Maxillary Lateral Incisor", "The lingual fossa of the maxillary lateral is ......-shaped."], ["Maxillary Lateral Incisor|139", "Maxillary Lateral Incisor", "A small conical lateral incisor is called a ...... lateral."], ["Maxillary Lateral Incisor|140", "Maxillary Lateral Incisor", "Invagination of enamel and dentin into the pulp is ......"], ["Mandibular Incisors|141", "Mandibular Incisors", "The smallest tooth in the mouth is the:"], ["Mandibular Incisors|142", "Mandibular Incisors", "The first permanent teeth to erupt (with the 1st molars) are the:"], ["Mandibular Incisors|143", "Mandibular Incisors", "The mandibular central incisor erupts at:"], ["Mandibular Incisors|144", "Mandibular Incisors", "The mandibular lateral incisor erupts at:"], ["Mandibular Incisors|145", "Mandibular Incisors", "Root completion of the mandibular central is at:"], ["Mandibular Incisors|146", "Mandibular Incisors", "From the labial aspect, the mandibular central crown appears:"], ["Mandibular Incisors|147", "Mandibular Incisors", "The only incisor with both incisal angles sharp is the:"], ["Mandibular Incisors|148", "Mandibular Incisors", "The mesial and distal contacts of the mandibular central are:"], ["Mandibular Incisors|149", "Mandibular Incisors", "The root of the mandibular central is:"], ["Mandibular Incisors|150", "Mandibular Incisors", "The lingual surface of the mandibular central has:"], ["Mandibular Incisors|151", "Mandibular Incisors", "From the mesial aspect, the incisal ridge of the mandibular central is"], ["Mandibular Incisors|152", "Mandibular Incisors", "From the distal aspect, the cervical line of the mandibular central is"], ["Mandibular Incisors|153", "Mandibular Incisors", "The incisal outline of the mandibular central is:"], ["Mandibular Incisors|154", "Mandibular Incisors", "A characteristic feature of the mandibular central from the incisal as"], ["Mandibular Incisors|155", "Mandibular Incisors", "The mandibular lateral crown is tilted:"], ["Mandibular Incisors|156", "Mandibular Incisors", "The incisal edge of the mandibular lateral shows a:"], ["Mandibular Incisors|157", "Mandibular Incisors", "The cingulum of the mandibular lateral is offset:"], ["Mandibular Incisors|158", "Mandibular Incisors", "Lower anterior teeth are a common site for:"], ["Mandibular Incisors|159", "Mandibular Incisors", "Two enamel organs joining together form:"], ["Mandibular Incisors|160", "Mandibular Incisors", "For replacing mandibular incisors, the recent option is:"], ["Mandibular Incisors|161", "Mandibular Incisors", "The mandibular lateral is slightly larger than the central. ( )"], ["Mandibular Incisors|162", "Mandibular Incisors", "The mandibular central is labiolingually narrower than mesiodistally. "], ["Mandibular Incisors|163", "Mandibular Incisors", "The cingulum of the mandibular central is small and centred. ( )"], ["Mandibular Incisors|164", "Mandibular Incisors", "The mandibular lateral is bilaterally symmetrical. ( )"], ["Mandibular Incisors|165", "Mandibular Incisors", "The distal outline of the mandibular lateral is shorter than the mesia"], ["Mandibular Incisors|166", "Mandibular Incisors", "The distal root depression of the mandibular central is deeper than th"], ["Mandibular Incisors|167", "Mandibular Incisors", "Mandibular incisors may erupt lingual to the deciduous teeth. ( )"], ["Mandibular Incisors|168", "Mandibular Incisors", "There is usually plenty of space for regular implants in the lower inc"], ["Mandibular Incisors|169", "Mandibular Incisors", "From the incisal aspect the mandibular central incisor is ...... shape"], ["Mandibular Incisors|170", "Mandibular Incisors", "The twist of the mandibular lateral incisal edge follows the curvature"], ["Mandibular Incisors|171", "Mandibular Incisors", "Peg-shaped teeth are also called ...... teeth."], ["Mandibular Incisors|172", "Mandibular Incisors", "Wear of the incisal surface is called ......"], ["Maxillary Canine|173", "Maxillary Canine", "The longest tooth in the mouth is the:"], ["Maxillary Canine|174", "Maxillary Canine", "The maxillary canine is called the ...... of the dental arch."], ["Maxillary Canine|175", "Maxillary Canine", "The maxillary canine erupts at:"], ["Maxillary Canine|176", "Maxillary Canine", "Root completion of the maxillary canine is at:"], ["Maxillary Canine|177", "Maxillary Canine", "The bony prominence over the maxillary canine root is the:"], ["Maxillary Canine|178", "Maxillary Canine", "From the labial aspect, the maxillary canine outline is:"], ["Maxillary Canine|179", "Maxillary Canine", "The distal outline of the maxillary canine from the labial is:"], ["Maxillary Canine|180", "Maxillary Canine", "Which slope of the maxillary canine cusp is shorter?"], ["Maxillary Canine|181", "Maxillary Canine", "The mesial contact of the maxillary canine is at the:"], ["Maxillary Canine|182", "Maxillary Canine", "The labial ridge results from development of the:"], ["Maxillary Canine|183", "Maxillary Canine", "On the lingual surface, the lingual ridge divides the fossa into:"], ["Maxillary Canine|184", "Maxillary Canine", "From the mesial aspect, the cusp tip of the maxillary canine is:"], ["Maxillary Canine|185", "Maxillary Canine", "From the distal aspect, the ...... marginal ridge is more strongly dev"], ["Maxillary Canine|186", "Maxillary Canine", "From the incisal aspect, the maxillary canine is:"], ["Maxillary Canine|187", "Maxillary Canine", "Canines are common abutments because they are:"], ["Maxillary Canine|188", "Maxillary Canine", "Canines are the last teeth to be lost because of their:"], ["Maxillary Canine|189", "Maxillary Canine", "Canine-protected occlusion protects the teeth and the:"], ["Maxillary Canine|190", "Maxillary Canine", "The mesial half of the maxillary canine resembles an incisor. ( )"], ["Maxillary Canine|191", "Maxillary Canine", "The cusp tip of the maxillary canine is centred over the root. ( )"], ["Maxillary Canine|192", "Maxillary Canine", "The distal contact of the maxillary canine is more incisal than the me"], ["Maxillary Canine|193", "Maxillary Canine", "The maxillary canine root curves mesially. ( )"], ["Maxillary Canine|194", "Maxillary Canine", "The cingulum of the maxillary canine is large and prominent. ( )"], ["Maxillary Canine|195", "Maxillary Canine", "The canine supports the lips and muscles of facial expression. ( )"], ["Maxillary Canine|196", "Maxillary Canine", "Impacted canines may be seen clinically. ( )"], ["Maxillary Canine|197", "Maxillary Canine", "The maxillary canine always has one root. ( )"], ["Maxillary Canine|198", "Maxillary Canine", "The canine has ...... cusp(s)."], ["Maxillary Canine|199", "Maxillary Canine", "The guidance of mandibular movements by canines is called canine ....."], ["Maxillary Canine|200", "Maxillary Canine", "The bone prominence over the canine root is the canine ......"], ["Maxillary Canine|201", "Maxillary Canine", "The maxillary canine is distally in contact with the ......"], ["Mandibular Canine|202", "Mandibular Canine", "The mandibular canine erupts at:"], ["Mandibular Canine|203", "Mandibular Canine", "Compared with the maxillary canine, the mandibular canine is:"], ["Mandibular Canine|204", "Mandibular Canine", "From the labial aspect, the mesial outline of the mandibular canine:"], ["Mandibular Canine|205", "Mandibular Canine", "The mesial contact of the mandibular canine is at the:"], ["Mandibular Canine|206", "Mandibular Canine", "The root of the mandibular canine is ...... shorter than the maxillary"], ["Mandibular Canine|207", "Mandibular Canine", "The cingulum of the mandibular canine is:"], ["Mandibular Canine|208", "Mandibular Canine", "From the mesial aspect, the cusp of the mandibular canine is:"], ["Mandibular Canine|209", "Mandibular Canine", "From the incisal aspect, the cingulum of the mandibular canine is offs"], ["Mandibular Canine|210", "Mandibular Canine", "From the incisal aspect, the cusp tip of the mandibular canine is incl"], ["Mandibular Canine|211", "Mandibular Canine", "A root variation that may occur in the mandibular canine is:"], ["Mandibular Canine|212", "Mandibular Canine", "Root completion of the mandibular canine is at:"], ["Mandibular Canine|213", "Mandibular Canine", "The mandibular canine crown may be as long or longer than the maxillar"], ["Mandibular Canine|214", "Mandibular Canine", "The cusp of the mandibular canine is better developed than the maxilla"], ["Mandibular Canine|215", "Mandibular Canine", "The mandibular canine appears bent distally on its root. ( )"], ["Mandibular Canine|216", "Mandibular Canine", "The labial ridge of the mandibular canine is more marked than the maxi"], ["Mandibular Canine|217", "Mandibular Canine", "The mesial cervical line of the mandibular canine curves more incisall"], ["Mandibular Canine|218", "Mandibular Canine", "From the incisal aspect, the mandibular canine is diamond-shaped. ( )"], ["Mandibular Canine|219", "Mandibular Canine", "The mandibular canine is the ...... tooth from the midline."], ["Mandibular Canine|220", "Mandibular Canine", "The distal contact of the mandibular canine is at the junction of the "], ["Mandibular Canine|221", "Mandibular Canine", "The mandibular canine has ...... shallow lingual fossae."], ["Maxillary Premolars|222", "Maxillary Premolars", "The maxillary 1st premolar develops from:"], ["Maxillary Premolars|223", "Maxillary Premolars", "The maxillary 1st premolar erupts at:"], ["Maxillary Premolars|224", "Maxillary Premolars", "From the buccal aspect, the mesial outline of the maxillary 1st premol"], ["Maxillary Premolars|225", "Maxillary Premolars", "The buccal cusp tip of the maxillary 1st premolar is shifted:"], ["Maxillary Premolars|226", "Maxillary Premolars", "The lingual cusp of the maxillary 1st premolar is shorter than the buc"], ["Maxillary Premolars|227", "Maxillary Premolars", "The concavity on the mesial surface of the maxillary 1st premolar is t"], ["Maxillary Premolars|228", "Maxillary Premolars", "The groove crossing the mesial marginal ridge of the maxillary 1st pre"], ["Maxillary Premolars|229", "Maxillary Premolars", "The root of the maxillary 1st premolar is usually:"], ["Maxillary Premolars|230", "Maxillary Premolars", "From the mesial aspect, the root of the maxillary 1st premolar is bifu"], ["Maxillary Premolars|231", "Maxillary Premolars", "The occlusal outline of the maxillary 1st premolar is:"], ["Maxillary Premolars|232", "Maxillary Premolars", "The occlusal surface of the maxillary 1st premolar has:"], ["Maxillary Premolars|233", "Maxillary Premolars", "The premolar most commonly extracted for orthodontics is the:"], ["Maxillary Premolars|234", "Maxillary Premolars", "The maxillary 2nd premolar replaces the deciduous:"], ["Maxillary Premolars|235", "Maxillary Premolars", "The buccal cusp tip of the maxillary 2nd premolar is shifted:"], ["Maxillary Premolars|236", "Maxillary Premolars", "The root of the maxillary 2nd premolar is:"], ["Maxillary Premolars|237", "Maxillary Premolars", "The occlusal outline of the maxillary 2nd premolar is:"], ["Maxillary Premolars|238", "Maxillary Premolars", "The occlusal surface of the maxillary 2nd premolar appears wrinkled du"], ["Maxillary Premolars|239", "Maxillary Premolars", "In the maxillary 2nd premolar, the buccal and lingual cusps are:"], ["Maxillary Premolars|240", "Maxillary Premolars", "The maxillary 2nd premolar erupts at:"], ["Maxillary Premolars|241", "Maxillary Premolars", "The maxillary 1st premolar is the 4th tooth from the midline. ( )"], ["Maxillary Premolars|242", "Maxillary Premolars", "The mesial slope of the buccal cusp of the maxillary 1st premolar is s"], ["Maxillary Premolars|243", "Maxillary Premolars", "Both cusp tips of the maxillary 1st premolar can be seen from the ling"], ["Maxillary Premolars|244", "Maxillary Premolars", "The canine fossa is found on the distal surface. ( )"], ["Maxillary Premolars|245", "Maxillary Premolars", "The distal marginal ridge of the maxillary 1st premolar is notched by "], ["Maxillary Premolars|246", "Maxillary Premolars", "The buccolingual dimension of the maxillary 1st premolar is greater th"], ["Maxillary Premolars|247", "Maxillary Premolars", "The maxillary 1st premolar is called 'king of fracture' during extract"], ["Maxillary Premolars|248", "Maxillary Premolars", "The maxillary 2nd premolar has a groove crossing the mesial marginal r"], ["Maxillary Premolars|249", "Maxillary Premolars", "In the maxillary 2nd premolar, the distal triangular fossa is usually "], ["Maxillary Premolars|250", "Maxillary Premolars", "The lingual convergence of the maxillary 2nd premolar is less than the"], ["Maxillary Premolars|251", "Maxillary Premolars", "The maxillary 1st premolar is also called a ......"], ["Maxillary Premolars|252", "Maxillary Premolars", "The undivided part of a two-rooted premolar root is the root ......"], ["Maxillary Premolars|253", "Maxillary Premolars", "The occlusal outline of the maxillary 1st premolar is ......"], ["Maxillary Premolars|254", "Maxillary Premolars", "The maxillary 2nd premolar replaces the deciduous ...... molar."], ["Mandibular Premolars|255", "Mandibular Premolars", "The mandibular 1st premolar replaces the deciduous:"], ["Mandibular Premolars|256", "Mandibular Premolars", "The mandibular 2nd premolar erupts at:"], ["Mandibular Premolars|257", "Mandibular Premolars", "The mandibular 2nd premolar has two forms:"], ["Mandibular Premolars|258", "Mandibular Premolars", "The buccal cusp tip of the mandibular 1st premolar is:"], ["Mandibular Premolars|259", "Mandibular Premolars", "The buccal cusp tip of the mandibular 2nd premolar is:"], ["Mandibular Premolars|260", "Mandibular Premolars", "The lingual cusp of the mandibular 1st premolar is about ...... of cro"], ["Mandibular Premolars|261", "Mandibular Premolars", "The groove crossing onto the mesial surface of the mandibular 1st prem"], ["Mandibular Premolars|262", "Mandibular Premolars", "From the mesial aspect, the mandibular 1st premolar outline is:"], ["Mandibular Premolars|263", "Mandibular Premolars", "The mandibular 1st premolar cannot be called a true bicuspid because:"], ["Mandibular Premolars|264", "Mandibular Premolars", "A feature unique to the mandibular 2nd premolar is that the lingual cr"], ["Mandibular Premolars|265", "Mandibular Premolars", "The occlusal outline of the mandibular 1st premolar is:"], ["Mandibular Premolars|266", "Mandibular Premolars", "The mandibular 1st premolar occlusal surface has a:"], ["Mandibular Premolars|267", "Mandibular Premolars", "The occlusal outline of the 3-cusp mandibular 2nd premolar is:"], ["Mandibular Premolars|268", "Mandibular Premolars", "The 3-cusp mandibular 2nd premolar has a groove pattern of:"], ["Mandibular Premolars|269", "Mandibular Premolars", "In the 3-cusp type, the largest cusp is:"], ["Mandibular Premolars|270", "Mandibular Premolars", "The deepest pit of the 3-cusp type is the:"], ["Mandibular Premolars|271", "Mandibular Premolars", "The two-cusp mandibular 2nd premolar may show groove patterns:"], ["Mandibular Premolars|272", "Mandibular Premolars", "The root of the mandibular 1st premolar is shorter than the mandibular"], ["Mandibular Premolars|273", "Mandibular Premolars", "The mandibular 1st premolar mesial cusp slope is shorter than the dist"], ["Mandibular Premolars|274", "Mandibular Premolars", "The mandibular 2nd premolar has a mesiolingual developmental groove. ("], ["Mandibular Premolars|275", "Mandibular Premolars", "In the 3-cusp type, the mesiolingual cusp is larger than the distoling"], ["Mandibular Premolars|276", "Mandibular Premolars", "The crest of curvature of the lingual surface of the mandibular 1st pr"], ["Mandibular Premolars|277", "Mandibular Premolars", "The distal contact of the mandibular 2nd premolar is shared with the 1"], ["Mandibular Premolars|278", "Mandibular Premolars", "The mandibular 1st premolar has no transverse ridge. ( )"], ["Mandibular Premolars|279", "Mandibular Premolars", "The 3-cusp mandibular 2nd premolar shows marked lingual convergence. ("], ["Mandibular Premolars|280", "Mandibular Premolars", "In the two-cusp type, the lingual cusp is opposite the buccal cusp. ( "], ["Mandibular Premolars|281", "Mandibular Premolars", "The pattern of the 3-cusp mandibular 2nd premolar occlusal grooves is "], ["Mandibular Premolars|282", "Mandibular Premolars", "The appearance of the mandibular 1st premolar pits is called ...... ap"], ["Mandibular Premolars|283", "Mandibular Premolars", "The groove that crosses the lingual cusp of the mandibular 1st premola"], ["Mandibular Premolars|284", "Mandibular Premolars", "The two-cusp mandibular 2nd premolar shows H or ...... groove pattern."], ["مقالي|285", "مقالي", "Compare the maxillary first premolar with the maxillary second premola"], ["مقالي|286", "مقالي", "Describe the mandibular first premolar from the mesial aspect, and exp"], ["مقالي|287", "مقالي", "Compare the deciduous and the permanent dentitions under these heading"], ["مقالي|288", "مقالي", "Name and define the surfaces of a tooth, then define the line angle an"], ["مقالي|289", "مقالي", "Describe the macroscopic anatomy of a tooth: crown, cervical line, roo"], ["مقالي|290", "مقالي", "Describe the Palmer, FDI and Universal numbering systems: the permanen"], ["مقالي|291", "مقالي", "Describe the labial aspect of the maxillary central incisor: geometric"], ["مقالي|292", "مقالي", "State the scheme used for studying every aspect of the tooth, then des"], ["مقالي|293", "مقالي", "Describe the maxillary lateral incisor from the labial and lingual asp"], ["مقالي|294", "مقالي", "Discuss the clinical considerations of the maxillary lateral incisor, "], ["مقالي|295", "مقالي", "Describe the mandibular central incisor from the labial, lingual and m"], ["مقالي|296", "مقالي", "Compare the mandibular lateral incisor with the mandibular central inc"], ["مقالي|297", "مقالي", "Describe the maxillary canine from the labial aspect, including its ou"], ["مقالي|298", "مقالي", "Describe the lingual, mesial, distal and incisal aspects of the maxill"], ["مقالي|299", "مقالي", "Describe the mandibular canine from the labial aspect, including its s"], ["مقالي|300", "مقالي", "Describe the lingual, mesial, distal and incisal aspects of the mandib"], ["مقالي|301", "مقالي", "Compare the mandibular first and second premolars with respect to: cus"], ["مقالي|302", "مقالي", "Compare the maxillary and mandibular canines with respect to: crown si"], ["مقالي|303", "مقالي", "Compare the mandibular first and second premolars from the buccal, mes"], ["مقالي|304", "مقالي", "Compare the maxillary and mandibular canines, covering the labial and "], ["مقالي|305", "مقالي", "Compare the maxillary first and second premolars from the buccal and o"], ["مقالي|306", "مقالي", "Compare the maxillary central and lateral incisors from the labial asp"], ["مقالي|307", "مقالي", "Compare the maxillary first premolar with the mandibular first premola"], ["مقالي|308", "مقالي", "Compare the mandibular central and lateral incisors under the headings"], ["مقالي|309", "مقالي", "Compare the mandibular first and second premolars under the headings c"], ["مقالي|310", "مقالي", "Compare the maxillary and mandibular canines under the headings chrono"], ["مقالي|311", "مقالي", "Compare the maxillary first premolar and the mandibular first premolar"], ["مقالي|312", "مقالي", "Compare the mandibular central and lateral incisors, covering the labi"], ["مقالي|313", "مقالي", "Compare the maxillary first and second premolars with respect to: the "], ["مقالي|314", "مقالي", "Compare the maxillary central and lateral incisors with respect to: si"], ["مقالي|315", "مقالي", "Compare the maxillary first and second premolars under the following h"], ["مقالي|316", "مقالي", "Compare the maxillary and mandibular canines under these headings, in "], ["مقالي|317", "مقالي", "Compare the mandibular first and second premolars under these headings"], ["مقالي|318", "مقالي", "Compare the maxillary central and lateral incisors under the following"], ["مقالي|319", "مقالي", "Compare the maxillary first and second premolars under the headings ch"], ["مقالي|320", "مقالي", "Compare the maxillary central and lateral incisors under the headings "]];
+const AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const num=n=>String(n).replace(/\d/g,d=>AR[+d]);
+const toNum=s=>String(s).trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c));
+function readVal(raw,cur){
+  const t=toNum(raw).replace(/\s+/g,'');
+  if(!t) return null;
+  if(t[0]==='+'||t[0]==='-'){ const d=parseInt(t,10); if(isNaN(d)) return null; return Math.max(0,cur+d); }
+  const n=parseInt(t,10); if(isNaN(n)||n<0) return null; return n;
+}
+const SAMSUNG={'SM-S938':'Galaxy S25 Ultra','SM-S931':'Galaxy S25','SM-S936':'Galaxy S25+','SM-S928':'Galaxy S24 Ultra','SM-S921':'Galaxy S24','SM-S926':'Galaxy S24+','SM-S918':'Galaxy S23 Ultra','SM-S911':'Galaxy S23','SM-A556':'Galaxy A55','SM-A546':'Galaxy A54','SM-A356':'Galaxy A35','SM-A155':'Galaxy A15','SM-A055':'Galaxy A05','SM-A145':'Galaxy A14'};
+function devName(p){
+  if(!p) return '';
+  const m = p.model, ua = String(p.ua||'');
+  const br = /SamsungBrowser/i.test(ua)?'Samsung Internet'
+    : /Firefox|FxiOS/i.test(ua)?'Firefox'
+    : /EdgA|EdgiOS|Edg\//i.test(ua)?'Edge'
+    : /CriOS|Chrome/i.test(ua)?'Chrome'
+    : /Safari/i.test(ua)?'Safari':'';
+  const tail = br?(' · '+br):'';
+  if(m){
+    let n=null;
+    for(const k in SAMSUNG){ if(String(m).indexOf(k)===0){ n='Samsung '+SAMSUNG[k]; break; } }
+    if(!n) n = /^SM-/i.test(m) ? 'Samsung '+m : String(m);
+    return n+tail;
+  }
+  if(/iPhone/.test(ua)) return 'iPhone'+tail;
+  if(/iPad/.test(ua)) return 'iPad'+tail;
+  if(/Android/.test(ua)){
+    const mm=ua.match(/Android[^;]*;\s*([^;)]+)/);
+    let tok = mm?mm[1].trim():'';
+    if(/^(K|wv|Mobile|Tablet)$/i.test(tok) || tok.length<3) tok='';
+    return 'Android'+(tok?(' · '+tok):'')+tail;
+  }
+  if(/Windows/.test(ua)) return 'Windows'+tail;
+  if(/Macintosh/.test(ua)) return 'Mac'+tail;
+  if(/Linux/.test(ua)) return 'Linux'+tail;
+  return '';
+}
+function scoreOf(detail){
+  const m=String(detail||'').match(/([0-9]+)\s*\/\s*([0-9]+)/);
+  if(!m) return null;
+  const a=+m[1], b=+m[2];
+  if(!b) return null;
+  return {a:a,b:b,pct:Math.round(a/b*100)};
+}
+const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let PASS=sessionStorage.getItem('da_pass')||'';
+
+async function rpc(fn,args){
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:H,body:JSON.stringify(args)});
+    if(!r.ok) return {ok:false,status:r.status};
+    return {ok:true,val:await r.json()};
+  }catch(e){ return {ok:false,status:0}; }
+}
+async function jget(path){
+  try{ const r=await fetch(SB_URL+'/rest/v1/'+path,{headers:H}); if(r.ok) return await r.json(); }catch(e){}
+  return null;
+}
+function ago(ts){
+  const s=Math.floor((Date.now()-new Date(ts).getTime())/1000);
+  if(s<60) return 'دلوقتي';
+  if(s<3600) return 'من '+num(Math.floor(s/60))+' دقيقة';
+  if(s<86400) return 'من '+num(Math.floor(s/3600))+' ساعة';
+  return 'من '+num(Math.floor(s/86400))+' يوم';
+}
+
+async function login(){
+  const v=$('pw').value.trim();
+  if(!v){ $('gErr').textContent='اكتب الباسورد'; return; }
+  $('gErr').textContent='بيتحقق...';
+  const r=await rpc('da_admin_ok',{p:v});
+  if(r.ok && r.val===true){
+    PASS=v; sessionStorage.setItem('da_pass',v);
+    $('gate').classList.add('hide'); $('panel').classList.remove('hide');
+    load();
+  } else if(r.ok){
+    $('gErr').textContent='الباسورد غلط';
+  } else {
+    $('gErr').textContent = r.status===404 ? 'دالة التحقق لسه مش متعملة في Supabase' : 'مش قادر أوصل، جرّب تاني';
+  }
+}
+$('go').onclick=login;
+$('pw').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); login(); } });
+$('again').onclick=load;
+
+async function load(){
+  $('upd').textContent='بيحمّل...';
+  const [visits,players,presence,events,answers,blocks,notes]=await Promise.all([
+    jget('da_visits?select=device,ts&order=ts.desc&limit=5000'),
+    (async()=>{
+      let r=await jget('da_players?select=name,coins,stars,blocked,updated_at&order=coins.desc&limit=200');
+      if(!r) r=await jget('da_players?select=name,coins,stars&order=coins.desc&limit=200');
+      return r;
+    })(),
+    (async()=>{
+      let r=await jget('da_presence?select=device,name,last_seen,ua,model&order=last_seen.desc&limit=200');
+      if(!r) r=await jget('da_presence?select=device,name,last_seen&order=last_seen.desc&limit=200');
+      return r;
+    })(),
+    jget('da_events?select=device,name,kind,detail,ts&order=ts.desc&limit=400'),
+    jget('da_answers?select=qid,ok&limit=20000'),
+    jget('da_blocks?select=device'),
+    jget('da_notes?select=name,note')
+  ]);
+  const now=Date.now(), today=dayKey(new Date());
+  // online
+  const KL={quiz_start:'بدأ الكويز',quiz_end:'خلص الكويز'};
+  const lastByDevice={};
+  (events||[]).forEach(e=>{ if(!lastByDevice[e.device]) lastByDevice[e.device]=e; });
+  const onlineList=(presence||[]).filter(p=>now-new Date(p.last_seen).getTime()<150000);
+  $('kOn').textContent=num(onlineList.length);
+  const box=$('online');
+  if(!presence){ box.innerHTML='<div class="muted">جدول النبضات لسه مش متعمل.</div>'; }
+  else if(!presence.length){ box.innerHTML='<div class="muted">مفيش حد دخل لسه.</div>'; }
+  else{
+    box.innerHTML='';
+    presence.slice(0,40).forEach(p=>{
+      const on=(now-new Date(p.last_seen).getTime())<150000;
+      const d=document.createElement('div'); d.className='row';
+      d.innerHTML='<span class="dot'+(on?' on':'')+'"></span><span class="nm"></span><span class="meta"></span>';
+      d.querySelector('.nm').textContent=p.name||'من غير اسم';
+      const le=lastByDevice[p.device];
+      const dn2 = devName(p);
+      d.querySelector('.meta').textContent=(dn2?dn2+' · ':'')+((on?'داخل دلوقتي':'آخر مرة '+ago(p.last_seen))+(le&&on?(' · '+(KL[le.kind]||le.kind)):''));
+      box.appendChild(d);
+    });
+  }
+  // every device that ever showed up, named or not
+  const devBox=$('devices');
+  const devMap={};
+  const touch=k=>{ if(!k) return null; if(!devMap[k]) devMap[k]={id:k,names:{},visits:0,last:null,evs:[]}; return devMap[k]; };
+  (presence||[]).forEach(p=>{ const o=touch(p.device); if(!o)return; if(p.name) o.names[p.name]=1;
+    if(!o.last||new Date(p.last_seen)>new Date(o.last)) o.last=p.last_seen; });
+  (events||[]).forEach(e=>{ const o=touch(e.device); if(!o)return; if(e.name) o.names[e.name]=1; o.evs.push(e);
+    if(!o.last||new Date(e.ts)>new Date(o.last)) o.last=e.ts; });
+  (visits||[]).forEach(v=>{ const o=touch(v.device); if(!o)return; o.visits++;
+    if(!o.last||new Date(v.ts)>new Date(o.last)) o.last=v.ts; });
+  const devs=Object.keys(devMap).map(k=>devMap[k]).sort((a,b)=>new Date(b.last||0)-new Date(a.last||0));
+  const blockedDevs={}; (blocks||[]).forEach(b=>{ if(b&&b.device) blockedDevs[b.device]=1; });
+  const notesByName={}; (notes||[]).forEach(n=>{ if(n&&n.name) notesByName[n.name]=n.note; });
+  if(!devs.length){ devBox.innerHTML='<div class="muted">مفيش أجهزة لسه.</div>'; }
+  else{
+    devBox.innerHTML='';
+    const isNamed=o=>Object.keys(o.names).length>0;
+    const busy=devs.filter(o=>isNamed(o)||o.evs.length||(o.last&&now-new Date(o.last).getTime()<150000));
+    const brief=devs.filter(o=>!isNamed(o)&&!o.evs.length&&!(o.last&&now-new Date(o.last).getTime()<150000));
+    busy.forEach(o=>{
+      const names=Object.keys(o.names);
+      const on=o.last&&(now-new Date(o.last).getTime()<150000);
+      const lastEv=o.evs.slice().sort((a,b)=>new Date(b.ts)-new Date(a.ts))[0];
+      const lastScore=o.evs.map(e=>scoreOf(e.detail)).filter(Boolean).sort((a,b)=>new Date(0)-0)[0];
+      const d=document.createElement('div'); d.style.padding='9px 2px'; d.style.borderBottom='1px solid rgba(255,255,255,.06)';
+      const head=document.createElement('div'); head.className='row'; head.style.border='0'; head.style.padding='0';
+      head.innerHTML='<span class="dot'+(on?' on':'')+'"></span><div class="nm"></div><div class="meta"></div>';
+      head.querySelector('.nm').textContent = names.length ? names.join(' / ') : 'من غير اسم';
+      if(!names.length){ const t=document.createElement('span'); t.className='ptag'; t.style.cssText='background:rgba(230,191,128,.16);color:var(--gold)'; t.textContent='مجهول'; head.querySelector('.nm').appendChild(t); }
+      const dn = devName(presence && presence.find(x=>x.device===o.id));
+      head.querySelector('.meta').textContent=(dn?dn+' · ':'')+'زيارات '+num(o.visits)+' · '+(on?'دلوقتي':(o.last?ago(o.last):''));
+      d.appendChild(head);
+      const line=document.createElement('div'); line.className='pline'+(on?' on':'');
+      line.textContent = lastEv ? ((KL[lastEv.kind]||lastEv.kind)+(lastEv.detail?(' · '+lastEv.detail):'')+(scoreOf(lastEv.detail)?(' · '+num(scoreOf(lastEv.detail).pct)+'٪'):'')) : 'مفيش نشاط مسجّل';
+      d.appendChild(line);
+      const prof=document.createElement('div'); prof.className='prof hide';
+      const hist=o.evs.slice().sort((a,b)=>new Date(b.ts)-new Date(a.ts));
+      prof.innerHTML='<div>الأجهزة: <b style="direction:ltr;display:inline-block;font-size:10.5px">'+o.id+'</b></div>'+
+        '<div>الزيارات: <b>'+num(o.visits)+'</b>'+(o.last?(' · آخر ظهور '+ago(o.last)):'')+'</div>'+
+        '<div class="ev" style="border:0;padding-top:8px;color:#8b97a5">كل نشاطه:</div>';
+      if(hist.length){
+        hist.slice(0,20).forEach(e=>{
+          const sc=scoreOf(e.detail);
+          const row=document.createElement('div'); row.className='ev';
+          row.textContent=(KL[e.kind]||e.kind)+(e.detail?(' · '+e.detail):'')+(sc?(' · '+num(sc.pct)+'٪'):'')+' — '+ago(e.ts);
+          prof.appendChild(row);
+        });
+      } else {
+        const row=document.createElement('div'); row.className='ev'; row.textContent='مفيش نشاط مسجّل.';
+        prof.appendChild(row);
+      }
+      d.appendChild(prof);
+      const acts=document.createElement('div'); acts.className='acts';
+      const b=document.createElement('button'); b.textContent='التفاصيل';
+      b.onclick=()=>{ prof.classList.toggle('hide'); b.classList.toggle('ok',!prof.classList.contains('hide')); };
+      acts.appendChild(b);
+      const isB=!!blockedDevs[o.id];
+      const bB=document.createElement('button'); bB.className=isB?'ok':'bad'; bB.textContent=isB?'فك الحظر':'حظر الجهاز';
+      bB.onclick=()=>act('da_block_device',{p:PASS,dev:o.id,on_:!isB});
+      acts.appendChild(bB);
+      d.appendChild(acts);
+      devBox.appendChild(d);
+    });
+    if(brief.length){
+      const wrap=document.createElement('div'); wrap.style.padding='9px 2px';
+      const head=document.createElement('div'); head.className='row'; head.style.border='0';
+      head.innerHTML='<span class="dot"></span><div class="nm">زوار من غير اسم (لسه ماسجّلوش)</div><div class="meta">'+num(brief.length)+'</div>';
+      wrap.appendChild(head);
+      const list=document.createElement('div'); list.className='prof hide';
+      brief.forEach(o=>{
+        const row=document.createElement('div'); row.className='ev';
+        row.textContent=(o.last?ago(o.last):'')+' · زيارات '+num(o.visits)+' · '+(o.id||'').slice(0,10);
+        list.appendChild(row);
+      });
+      wrap.appendChild(list);
+      const acts=document.createElement('div'); acts.className='acts';
+      const b=document.createElement('button'); b.textContent='اعرضهم';
+      b.onclick=()=>{ list.classList.toggle('hide'); b.classList.toggle('ok',!list.classList.contains('hide')); b.textContent=list.classList.contains('hide')?'اعرضهم':'اقفل'; };
+      acts.appendChild(b); wrap.appendChild(acts);
+      devBox.appendChild(wrap);
+    }
+  }
+  // ---- analysis (sessions, averages, flags) ----
+  const evAsc=(events||[]).slice().sort((a,b)=>new Date(a.ts)-new Date(b.ts));
+  const openStart={}, sessions=[];
+  evAsc.forEach(e=>{
+    if(e.kind==='exam_start'||e.kind==='quiz_start'){ openStart[e.device]=e; }
+    else if(e.kind==='exam_end'||e.kind==='quiz_end'){
+      const st0=openStart[e.device];
+      const sc=scoreOf(e.detail);
+      const title=String(e.detail||'').split(' — ')[0];
+      sessions.push({device:e.device,name:e.name||'من غير اسم',title:title,ts:e.ts,
+        pct:sc?sc.pct:null, dur: st0?Math.round((new Date(e.ts)-new Date(st0.ts))/1000):null});
+      delete openStart[e.device];
+    }
+  });
+  const an=$('analysis');
+  const totDev=devs.length;
+  const returning=devs.filter(o=>o.visits>=2).length;
+  const openedSection=devs.filter(o=>o.evs.some(e=>e.kind==='section')).length;
+  const finished=devs.filter(o=>o.evs.some(e=>e.kind==='quiz_end'||e.kind==='exam_end')).length;
+  const noPlay=devs.filter(o=>o.visits>0&&!o.evs.length).length;
+  const durs=sessions.map(x=>x.dur).filter(x=>x!=null&&x>10);
+  const avgDur=durs.length?Math.round(durs.reduce((a,b)=>a+b,0)/durs.length):null;
+  const fmtDur=t=>t==null?'—':(Math.floor(t/60)+':'+String(t%60).padStart(2,'0'));
+  const byTitle={};
+  sessions.forEach(x=>{ if(x.pct==null)return; (byTitle[x.title]=byTitle[x.title]||[]).push(x); });
+  const titles=Object.keys(byTitle);
+  let ah='<div class="anl">';
+  ah+='<div>أجهزة دخلت: <b>'+num(totDev)+'</b> · رجعوا تاني: <b>'+num(returning)+'</b> ('+num(totDev?Math.round(returning/totDev*100):0)+'٪)</div>';
+  ah+='<div>فتحوا سكشن: <b>'+num(openedSection)+'</b> · كمّلوا كويز: <b>'+num(finished)+'</b></div>';
+  ah+='<div>دخلوا ومش بيلعبوا: <b>'+num(noPlay)+'</b> · متوسط وقت الكويز: <b>'+fmtDur(avgDur)+'</b></div>';
+  if(titles.length){
+    ah+='<div class="sec">متوسط الدرجة لكل كويز</div>';
+    titles.map(t=>({t:t,n:byTitle[t].length,avg:Math.round(byTitle[t].reduce((a,b)=>a+b.pct,0)/byTitle[t].length)}))
+      .sort((a,b)=>b.n-a.n).slice(0,10)
+      .forEach(r=>{ ah+='<div>'+r.t+' — <b>'+num(r.avg)+'٪</b> <span style="color:#8b97a5">('+num(r.n)+' محاولة)</span></div>'; });
+    ah+='<div class="sec">أعلى ٣ في كل كويز</div>';
+    titles.slice(0,6).forEach(t=>{
+      const top=byTitle[t].slice().sort((a,b)=>b.pct-a.pct).slice(0,3);
+      ah+='<div>'+t+': '+top.map((x,i)=>num(i+1)+') '+x.name+' '+num(x.pct)+'٪').join(' · ')+'</div>';
+    });
+  } else {
+    ah+='<div class="sec">مفيش كويزات مكتملة لسه</div>';
+  }
+  const sus=sessions.filter(x=>x.dur!=null&&x.dur<60&&x.pct!=null&&x.pct>=50);
+  if(sus.length){
+    ah+='<div class="sec">مشكوك فيهم (خلصوا بسرعة جداً)</div>';
+    sus.slice(0,6).forEach(x=>{ ah+='<div class="bad">'+x.name+' — '+x.title+' '+num(x.pct)+'٪ في '+num(x.dur)+' ثانية</div>'; });
+  }
+  ah+='</div>';
+  an.innerHTML=ah;
+
+  // ---- questions report ----
+  const qb=$('qbox');
+  if(!answers){ qb.innerHTML='<div class="muted">جدول الإجابات لسه مش متعمل (شغّل SQL بتاع da_answers).</div>'; }
+  else{
+    const agg={};
+    answers.forEach(r=>{ const o=agg[r.qid]=agg[r.qid]||{n:0,w:0}; o.n++; if(!r.ok) o.w++; });
+    const idx=QIDX.map(q=>({id:q[0],sec:q[1],txt:(q[2]&&q[2].length>=70?q[2]+'…':q[2])}));
+    const seen=idx.filter(q=>agg[q.id]);
+    const never=idx.filter(q=>!agg[q.id]);
+    const hard=seen.filter(q=>agg[q.id].n>=2).map(q=>({id:q.id,sec:q.sec,txt:q.txt,n:agg[q.id].n,w:agg[q.id].w,rate:agg[q.id].w/agg[q.id].n}))
+      .sort((a,b)=>b.rate-a.rate||b.w-a.w).slice(0,10);
+    let qh='<div class="anl">';
+    qh+='<div>أسئلة اتجاوبت: <b>'+num(seen.length)+'</b> من <b>'+num(idx.length)+'</b> · إجابات مسجّلة: <b>'+num(answers.length)+'</b></div>';
+    qh+='<div>أسئلة محدش حلّها: <b>'+num(never.length)+'</b></div>';
+    if(hard.length){
+      qh+='<div class="sec">أصعب الأسئلة</div>';
+      hard.forEach(q=>{ qh+='<div>'+q.txt+' <span style="color:#8b97a5">('+q.sec+')</span> — <b>'+num(Math.round(q.rate*100))+'٪ غلط</b> <span style="color:#8b97a5">من '+num(q.n)+'</span></div>'; });
+    }
+    if(never.length){
+      qh+='<div class="sec">أسئلة محدش حلّها (يمكن ناقصة أو مش واضحة)</div>';
+      never.slice(0,12).forEach(q=>{ qh+='<div>'+q.txt+' <span style="color:#8b97a5">('+q.sec+')</span></div>'; });
+      if(never.length>12) qh+='<div class="warn">و'+num(never.length-12)+' غيرهم</div>';
+    }
+    qh+='</div>';
+    qb.innerHTML=qh;
+  }
+
+  // ---- compare two devices ----
+  const cmp=$('cmp');
+  const devLabel=o=>{ const nm=Object.keys(o.names); return (nm.length?nm.join(' / '):'من غير اسم')+' · '+String(o.id||'').slice(0,6); };
+  if(devs.length<2){ cmp.innerHTML='<div class="muted">محتاج جهازين على الأقل.</div>'; }
+  else{
+    cmp.innerHTML='<div class="cmpgrid"><select id="cmpA"></select><select id="cmpB"></select></div><div class="cmpgrid" id="cmpOut"></div>';
+    const fill=(sel,def)=>{ devs.forEach((o,i)=>{ const op=document.createElement('option'); op.value=o.id; op.textContent=devLabel(o); if(i===def) op.selected=true; sel.appendChild(op); }); };
+    fill(cmp.querySelector('#cmpA'),0); fill(cmp.querySelector('#cmpB'),1);
+    const render=()=>{
+      const a=devMap[cmp.querySelector('#cmpA').value], b=devMap[cmp.querySelector('#cmpB').value];
+      const col=o=>{
+        if(!o) return '<div class="cmpcol">—</div>';
+        const nm=Object.keys(o.names); const ss=sessions.filter(x=>x.device===o.id&&x.pct!=null);
+        const avg=ss.length?Math.round(ss.reduce((x,y)=>x+y.pct,0)/ss.length):null;
+        return '<div class="cmpcol"><b>'+((nm.length?nm.join(' / '):'من غير اسم'))+'</b><br>'+
+          'زيارات: '+num(o.visits)+'<br>'+
+          'آخر ظهور: '+(o.last?ago(o.last):'—')+'<br>'+
+          'أنشطة: '+num(o.evs.length)+'<br>'+
+          'امتحانات: '+num(ss.length)+(avg!=null?(' · متوسط '+num(avg)+'٪'):'')+'</div>';
+      };
+      cmp.querySelector('#cmpOut').innerHTML=col(a)+col(b);
+    };
+    cmp.querySelector('#cmpA').onchange=render; cmp.querySelector('#cmpB').onchange=render;
+    render();
+  }
+
+  // ---- health ----
+  const hb=$('health');
+  const checks=[['الزيارات',visits],['اللاعبين',players],['النبضات',presence],['النشاط',events]];
+  hb.innerHTML=checks.map(c=>'<div class="hrow">'+(c[1]?'<span style="color:#8ef0a8">شغال</span>':'<span style="color:var(--red)">مش شغال</span>')+' — '+c[0]+(c[1]?'':' (مش قادر أقرأه)')+'</div>').join('');
+
+  // visits
+  if(!visits){
+    $('kToday').textContent='-'; $('kDev').textContent='-'; $('kTotal').textContent='-';
+    $('days').innerHTML='<div class="muted">جدول الزيارات لسه مش متعمل.</div>';
+    $('hours').innerHTML='';
+  } else {
+    const todayRows=visits.filter(v=>dayKey(new Date(v.ts))===today);
+    $('kToday').textContent=num(todayRows.length);
+    $('kDev').textContent=num(new Set(todayRows.map(v=>v.device)).size);
+    $('kTotal').textContent=num(visits.length);
+    const days=[];
+    for(let i=29;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d); }
+    const counts=days.map(d=>visits.filter(v=>dayKey(new Date(v.ts))===dayKey(d)).length);
+    const max=Math.max(1,...counts);
+    $('days').innerHTML=days.map((d,i)=>'<div class="day"><div class="bar" style="height:'+Math.max(3,Math.round(counts[i]/max*88))+'px"></div>'+(i%5===0?'<small>'+num(d.getDate())+'</small>':'<small></small>')+'</div>').join('');
+    const hrs=new Array(24).fill(0);
+    visits.forEach(v=>{ hrs[new Date(v.ts).getHours()]++; });
+    const hmax=Math.max(1,...hrs);
+    $('hours').innerHTML=hrs.map((c,h)=>'<div class="day"><div class="bar" style="height:'+Math.max(3,Math.round(c/hmax*88))+'px"></div>'+(h%4===0?'<small>'+num(h)+'</small>':'<small></small>')+'</div>').join('');
+  }
+  // activity feed
+  const fb=$('feed');
+  if(!events){ fb.innerHTML='<div class="muted">جدول النشاط لسه مش متعمل.</div>'; }
+  else if(!events.length){ fb.innerHTML='<div class="muted">مفيش نشاط لسه.</div>'; }
+  else{
+    fb.innerHTML='';
+    const seen={};
+    const latestPer=[];
+    events.forEach(e=>{ const k=e.device||e.name; if(!k||seen[k]) return; seen[k]=1; latestPer.push(e); });
+    latestPer.slice(0,20).forEach(e=>{
+      const d=document.createElement('div'); d.className='row';
+      d.innerHTML='<span class="nm"></span><span class="meta"></span>';
+      const who=e.name||'من غير اسم';
+      const what=(KL[e.kind]||e.kind)+(e.detail?(' · '+e.detail):'');
+      d.querySelector('.nm').textContent=who+' — '+what;
+      d.querySelector('.meta').textContent=ago(e.ts);
+      fb.appendChild(d);
+    });
+    if(!latestPer.length){ fb.innerHTML='<div class="muted">مفيش نشاط لسه.</div>'; }
+  }
+  // players
+  const pb=$('players');
+  const nmKey=n=>String(n||'').trim();
+  const presByName={}, evByName={};
+  (presence||[]).forEach(p=>{ const k=nmKey(p.name); if(k)(presByName[k]=presByName[k]||[]).push(p); });
+  (events||[]).forEach(e=>{ const k=nmKey(e.name); if(k)(evByName[k]=evByName[k]||[]).push(e); });
+  const visitsByDevice={};
+  (visits||[]).forEach(v=>{ visitsByDevice[v.device]=(visitsByDevice[v.device]||0)+1; });
+  if(!players){ pb.innerHTML='<div class="muted">مش قادر أقرأ اللاعبين.</div>'; }
+  else if(!players.length){ pb.innerHTML='<div class="muted">مفيش حد سجّل لسه.</div>'; }
+  else{
+    pb.innerHTML='';
+    players.forEach((p,i)=>{
+      const d=document.createElement('div'); d.style.padding='10px 2px'; d.style.borderBottom='1px solid rgba(255,255,255,.06)';
+      const key=nmKey(p.name);
+      const ps=(presByName[key]||[]).slice().sort((a,b)=>new Date(b.last_seen)-new Date(a.last_seen));
+      const latest=ps[0];
+      const on=!!latest&&(now-new Date(latest.last_seen).getTime()<150000);
+      const evs=(evByName[key]||[]).slice().sort((a,b)=>new Date(b.ts)-new Date(a.ts));
+      const lastEv=evs[0];
+      const freshEv=!!lastEv&&(now-new Date(lastEv.ts).getTime()<20*60000);
+      const doing=freshEv?((KL[lastEv.kind]||lastEv.kind)+(lastEv.detail?(' · '+lastEv.detail):'')):'';
+      const head=document.createElement('div'); head.className='row'; head.style.border='0'; head.style.padding='0';
+      head.innerHTML='<div class="nm" style="color:#8b97a5;font-size:11px;flex:0 0 22px">'+num(i+1)+'</div><span class="dot'+(on?' on':'')+'"></span><div class="nm"></div><div class="sc"></div><div class="meta"></div>';
+      head.querySelectorAll('.nm')[1].textContent=p.name;
+      if(p.blocked){ const t=document.createElement('span'); t.className='ptag'; t.textContent='موقوف'; head.querySelectorAll('.nm')[1].appendChild(t); }
+      head.querySelector('.sc').textContent=num(p.coins||0);
+      head.querySelector('.meta').textContent=p.updated_at?ago(p.updated_at):'';
+      d.appendChild(head);
+
+      const line=document.createElement('div'); line.className='pline'+(on?' on':'');
+      line.textContent = on ? ('داخل دلوقتي'+(doing?(' · '+doing):' · فاتح الموقع'))
+        : (latest ? ('مش أونلاين · آخر ظهور '+ago(latest.last_seen))
+          : (lastEv ? ('مش أونلاين · آخر نشاط '+ago(lastEv.ts)) : 'مش أونلاين · مفيش بيانات'));
+      d.appendChild(line);
+
+      const prof=document.createElement('div'); prof.className='prof hide';
+      const vcount = latest ? (visitsByDevice[latest.device]||0) : 0;
+      prof.innerHTML=(notesByName[p.name]?('<div style="color:#e6bf80">ملاحظتك: '+notesByName[p.name]+'</div>'):'')+
+        '<div>الكوينز: <b>'+num(p.coins||0)+'</b>'+
+        (p.blocked?' · <b style="color:var(--red)">موقوف</b>':'')+'</div>'+
+        (latest?('<div>الزيارات: <b>'+num(vcount)+'</b> · آخر ظهور '+ago(latest.last_seen)+'</div>'):'')+
+        '<div class="ev" style="border:0;padding-top:8px;color:#8b97a5">آخر نشاطه:</div>';
+      const mySess=sessions.filter(x=>x.name===p.name&&x.pct!=null).slice(-12);
+      if(mySess.length){
+        const sp=document.createElement('div'); sp.className='sparkbar';
+        sp.innerHTML=mySess.map(x=>'<i style="height:'+Math.max(3,Math.round(x.pct*0.22))+'px"></i>').join('');
+        prof.appendChild(sp);
+      }
+      if(evs.length){
+        evs.slice(0,6).forEach(e=>{
+          const row=document.createElement('div'); row.className='ev';
+          const sc=scoreOf(e.detail);
+          row.textContent=(KL[e.kind]||e.kind)+(e.detail?(' · '+e.detail):'')+(sc?(' · '+num(sc.pct)+'٪'):'')+' — '+ago(e.ts);
+          prof.appendChild(row);
+        });
+      } else {
+        const row=document.createElement('div'); row.className='ev'; row.textContent='مفيش نشاط مسجّل.';
+        prof.appendChild(row);
+      }
+      d.appendChild(prof);
+
+      const acts=document.createElement('div'); acts.className='acts';
+      const bProf=document.createElement('button'); bProf.textContent='البروفايل';
+      bProf.onclick=()=>{ prof.classList.toggle('hide'); bProf.classList.toggle('ok',!prof.classList.contains('hide')); };
+      const bBan=document.createElement('button'); bBan.className=p.blocked?'ok':'bad'; bBan.textContent=p.blocked?'فك البان':'بان';
+      bBan.onclick=()=>act('da_set_blocked',{p:PASS,who:p.name,state:!p.blocked});
+      const bCoins=document.createElement('button'); bCoins.textContent='عدّل الكوينز';
+      bCoins.onclick=()=>{
+        const v=prompt('كوينز '+p.name+' دلوقتي '+(p.coins||0)+'\nاكتب الرقم الجديد، أو +٥ عشان تزوّد:',p.coins||0);
+        if(v===null) return;
+        const n=readVal(v,p.coins||0);
+        if(n===null){ alert('رقم غلط'); return; }
+        act('da_set_coins',{p:PASS,who:p.name,val:n});
+      };
+      acts.appendChild(bProf); acts.appendChild(bNote); acts.appendChild(bBan); acts.appendChild(bCoins); acts.appendChild(bDel);
+      d.appendChild(acts);
+      pb.appendChild(d);
+    });
+  }
+  $('upd').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-EG')+' — بيتحدّث لوحده كل ٣٠ ثانية';
+}
+async function act(fn,args){
+  const r=await rpc(fn,args);
+  if(r.ok && r.val===true){ load(); }
+  else if(r.ok){ alert('مرفوض: الباسورد مش صح.'); }
+  else { alert('مش قادر أنفذ، جرّب تاني.'); }
+}
+try{ $('qrimg').src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUoAAAFKAQAAAABTUiuoAAACXUlEQVR4nO2bQWojMRBFX0UCL9WQA+Qo8g3mTHOz7qPkBtLSoObPQmrHmcUQDzgRuGphbPdbfChK9aVSm/hibC9fJcFRRx19gWojzoCZRewMsC1wPIqPFODoPWiQJAmqGVkX08rek0eWJJVptDo6KgqSpLWexLYESe+RXnnnhwtw9D/Q3djeLkYuYOfUvl2Ao/+MePujLlguO1BfG9tSvkGAo3dna9j41KIgyCCg7RdAElAfJ8DRO1CGhQDIJejvjxFBWn9cq6NxVE+P0ahE3U3bErjdO/+4VkeRPopJjWEM4Wreg7QmeW3NgCKp0fMhSeQC43sBSI2Rsh/X6uiRLQDSqK0jZQ2tBOF9ax60nnSsf0Fa2Y1tAbYlqNfWmtokWp8cjZAupvwem5H2CCnI+rNqkMseRY1tAq2Ojh61Mrx8X/pyCaNvZXnfmgqtZpAkOycJ2E1ratg5NfTbYj+Nn0Prk6PDTOhw66ODpcawGgXcwc+CftpvFW5GJDcr4eqecA40dtcHF9O2gDYDQbg5f7dcXh8mwNG7a2t49DT2yccieN1qeW3Ngfa+1U3gNWU9rv9535oFve1bfeb/cWLYY9wD8GzNgR6nFd1WbG8NqKex/qlc7wHMoPXJ0U/zraOiPu2TcU84DRq5+j+DIMvreGIAogLuCadCx1pX4/XwIkgqu5kt1wHyJFodHZEu1m865bIbw7yD2fJNAhy9A62nXlF9yNVPB9nNb3/OhfZNF6nB1lfCvU9N+klv94mTaH1mNAIjM1Bfm+WyQH4f9wxHz/L51hyo+RtBjjr6EPQPg2yxFGipSEgAAAAASUVORK5CYII='; }catch(e){}
+if(PASS){
+  rpc('da_admin_ok',{p:PASS}).then(r=>{
+    if(r.ok && r.val===true){ $('gate').classList.add('hide'); $('panel').classList.remove('hide'); load(); setInterval(load,30000); }
+    else { sessionStorage.removeItem('da_pass'); PASS=''; }
+  });
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && PASS) load(); });
+</script>
+</body>
+</html>
